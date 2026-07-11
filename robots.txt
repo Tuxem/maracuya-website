@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://www.maracuya-groupe.com/sitemap.xml
+
+# Disallow crawling of potential admin or sensitive areas
+Disallow: /admin/
+Disallow: /private/
+Disallow: /*.pdf$
+
+# Allow crawling of important files
+Allow: /style.css
+Allow: /script.js
+Allow: /images/

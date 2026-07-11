@@ -10,6 +10,12 @@
     <meta name="author" content="Maracuya">
     <meta name="robots" content="index, follow">
     
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://www.maracuya-groupe.com/">
+    
+    <!-- Sitemap reference -->
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+    
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://www.maracuya-groupe.com/">
@@ -22,8 +28,53 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link href="style.css" rel="stylesheet">
+    
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "MusicGroup",
+        "name": "Maracuya",
+        "description": "Groupe rock de reprises énergiques pour mariages, anniversaires et événements d'entreprise",
+        "genre": "Rock",
+        "url": "https://www.maracuya-groupe.com",
+        "email": "maracuya.groupe@gmail.com",
+        "sameAs": [
+            "https://www.instagram.com/maracuya.groupe/",
+            "https://www.facebook.com/MaracuyaGroupe"
+        ],
+        "offers": [
+            {
+                "@type": "Offer",
+                "name": "Musiciens Uniquement",
+                "price": "1000",
+                "priceCurrency": "EUR",
+                "description": "Le groupe joue, vous vous occupez du reste. Idéal si vous avez déjà un ingénieur du son et le matériel sur place."
+            },
+            {
+                "@type": "Offer",
+                "name": "Musiciens + Son",
+                "price": "1700",
+                "priceCurrency": "EUR",
+                "description": "La formule clef en main pour une qualité sonore professionnelle."
+            },
+            {
+                "@type": "Offer",
+                "name": "Musiciens + Son + Lumières",
+                "price": "2300",
+                "priceCurrency": "EUR",
+                "description": "L'expérience concert ! Pour un show digne d'un festival."
+            }
+        ]
+    }
+    </script>
+
+    <!-- Plausible Analytics (contourne les bloqueurs) -->
+    <script defer data-domain="maracuya.fr" data-api="/api/event" src="/js/analytics.js"></script>
 </head>
 <body>
+
+
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
         <div class="container">
@@ -72,7 +123,7 @@
             <div class="row justify-content-center">
                 <div class="col-lg-10">
                     <div class="video-container">
-                        <iframe src="https://www.youtube.com/embed/Uy8S81Qf1c0?si=Aq5WD9hMrVXIq0z9" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                        <iframe src="https://www.youtube.com/embed/Uy8S81Qf1c0?si=Aq5WD9hMrVXIq0z9" title="Vidéo de présentation du groupe rock Maracuya - Reprises énergiques" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                     </div>
                     <div class="text-center">
                         <p class="lead">Découvrez l'énergie explosive de Maracuya dans cette vidéo de présentation. Notre passion pour le rock et notre expérience scénique font de chaque événement un moment inoubliable.</p>
@@ -188,8 +239,8 @@
                         </div>
                         
                         <div class="social-links">
-                            <a href="https://www.instagram.com/maracuya.groupe/" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
-                            <a href="https://www.facebook.com/MaracuyaGroupe" target="_blank" title="Facebook"><i class="fab fa-facebook"></i></a>
+                            <a href="https://www.instagram.com/maracuya.groupe/" target="_blank" title="Suivez Maracuya sur Instagram" rel="noopener"><i class="fab fa-instagram"></i></a>
+                            <a href="https://www.facebook.com/MaracuyaGroupe" target="_blank" title="Page Facebook du groupe Maracuya" rel="noopener"><i class="fab fa-facebook"></i></a>
                         </div>
                     </div>
                 </div>
@@ -200,5 +251,6 @@
     <!-- Bootstrap JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>
+	<!--Badge Linkaband généré le 2-09-2025; Copyright Linkaband 2019--><a href='https://linkaband.com/maracuya?utm_source=badge&utm_campaign=39353' target='_blank'><img src='https://linkaband.com/assets/images/validation/reservation-noir.png' alt='Maracuya' style='width: 130px; height: 130px;'/></a>
 </body>
 </html>
