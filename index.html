@@ -27,7 +27,8 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link href="style.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/css/intlTelInput.css" rel="stylesheet">
+    <link href="style.css?v=20260711-2" rel="stylesheet">
     
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -166,58 +167,54 @@
         </div>
     </section>
 
-    <!-- Pricing Section -->
+    <!-- Pricing / Configurator Section -->
     <section id="pricing" class="section">
         <div class="container">
-            <h2 class="section-title">Nos formules</h2>
-            <div class="row">
-                <div class="col-lg-4 col-md-6">
-                    <div class="pricing-card">
-                        <h4>Musiciens Uniquement</h4>
-                        <div class="pricing-price">1000€</div>
-                        <p>Le groupe joue, vous vous occupez du reste. Idéal si vous avez déjà un ingénieur du son et le matériel sur place.</p>
-                        <ul class="pricing-features">
-                            <li>Ambiance de folie</li>
-                            <li>jusqu’à 2H30 de prestation</li>
-                            <li>+ frais de déplacement</li>
-                        </ul>
+            <h2 class="section-title">Composez votre spectacle</h2>
+            <p class="config-intro">Construisez la prestation qui vous ressemble et visualisez votre devis en temps réel.</p>
+
+            <!-- The configurator is rendered dynamically from a single data source (see script.js) -->
+            <div id="configurator" class="configurator">
+                <div class="config-steps">
+                    <!-- Step 1 : Formule -->
+                    <div class="config-step">
+                        <div class="config-step-head">
+                            <span class="config-step-num">1</span>
+                            <h3 class="config-step-title">Choisissez votre formule</h3>
+                        </div>
+                        <div id="config-formules" class="config-cards config-cards--3"></div>
+                    </div>
+
+                    <!-- Step 2 : Formation -->
+                    <div class="config-step">
+                        <div class="config-step-head">
+                            <span class="config-step-num">2</span>
+                            <h3 class="config-step-title">Choisissez votre formation</h3>
+                        </div>
+                        <div id="config-formations" class="config-cards config-cards--2"></div>
+                    </div>
+
+                    <!-- Step 3+ : Options (DJ &amp; futures options) -->
+                    <div class="config-step">
+                        <div class="config-step-head">
+                            <span class="config-step-num">3</span>
+                            <h3 class="config-step-title">Prolongez la soirée</h3>
+                        </div>
+                        <div id="config-options" class="config-options"></div>
                     </div>
                 </div>
-                <div class="col-lg-4 col-md-6">
-                    <div class="pricing-card">
-                        <h4>Musiciens + Son</h4>
-                        <div class="pricing-price">1700€</div>
-                        <p>La formule clef en main pour une qualité sonore professionnelle. Nous venons avec un ingénieur du son et le matériel nécessaire.</p>
-                        <ul class="pricing-features">
-                            <li>Ambiance de folie</li>
-                            <li>Ingénieur du son</li>
-                            <li>Matériel son professionnel</li>
-                            <li>jusqu’à 2H30 de prestation</li>
-                            <li>+ frais de déplacement</li>
-                        </ul>
+
+                <!-- Récapitulatif -->
+                <aside class="config-summary is-incomplete" aria-live="polite">
+                    <h3 class="config-summary-title">Votre prestation</h3>
+                    <div id="config-recap" class="config-recap"></div>
+                    <div class="config-total-row">
+                        <span>Total</span>
+                        <span id="config-total" class="config-total-amount">Faites votre choix pour découvrir le tarif</span>
                     </div>
-                </div>
-                <div class="col-lg-4 col-md-6">
-                    <div class="pricing-card">
-                        <h4>Musiciens + Son + Lumières</h4>
-                        <div class="pricing-price">2300€</div>
-                        <p>L'expérience concert ! Pour un show digne d'un festival, avec un ingénieur du son, un ingénieur lumière et tout le matériel nécessaire.</p>
-                        <ul class="pricing-features">
-                            <li>Ambiance de folie</li>
-                            <li>Ingénieur du son</li>
-                            <li>Ingénieur lumière</li>
-                            <li>Matériel son professionnel</li>
-                            <li>Matériel lumière professionnel</li>
-                            <li>jusqu’à 2H30 de prestation</li>
-                            <li>+ frais de déplacement</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-12 text-center mt-4">
-                    <p class="lead">Les frais de déplacement seront calculés en fonction du lieu de votre événement.</p>
-                </div>
+                    <p class="config-total-note">+ frais de déplacement selon le lieu de votre événement</p>
+                    <button type="button" id="config-cta" class="btn btn-rock config-cta">📩 Demander un devis</button>
+                </aside>
             </div>
         </div>
     </section>
@@ -248,9 +245,84 @@
         </div>
     </section>
 
+    <!-- Modale « Demander un devis » (composant réutilisable) -->
+    <div class="qmodal-overlay" id="quote-modal" hidden>
+        <div class="qmodal-dialog" role="dialog" aria-modal="true" aria-labelledby="quote-modal-title">
+            <button type="button" class="qmodal-close" data-qmodal-close aria-label="Fermer">&times;</button>
+            <h3 class="qmodal-title" id="quote-modal-title">Demander un devis</h3>
+
+            <!-- Récapitulatif de la prestation (rempli dynamiquement) -->
+            <div class="quote-recap" id="quote-recap" aria-live="polite"></div>
+
+            <form id="quote-form" class="quote-form" novalidate>
+                <div class="quote-field-row">
+                    <div class="quote-field">
+                        <label for="qf-firstName">Prénom <span class="req">*</span></label>
+                        <input type="text" id="qf-firstName" name="firstName" maxlength="100" autocomplete="given-name" required>
+                        <span class="quote-field-error" data-error-for="firstName"></span>
+                    </div>
+                    <div class="quote-field">
+                        <label for="qf-lastName">Nom <span class="req">*</span></label>
+                        <input type="text" id="qf-lastName" name="lastName" maxlength="100" autocomplete="family-name" required>
+                        <span class="quote-field-error" data-error-for="lastName"></span>
+                    </div>
+                </div>
+
+                <div class="quote-field">
+                    <label for="qf-email">Adresse e-mail <span class="req">*</span></label>
+                    <input type="email" id="qf-email" name="email" maxlength="254" autocomplete="email" required>
+                    <span class="quote-field-error" data-error-for="email"></span>
+                </div>
+
+                <div class="quote-field">
+                    <label for="qf-phone">Téléphone <span class="opt">(facultatif)</span></label>
+                    <input type="tel" id="qf-phone" name="phone" autocomplete="tel">
+                    <span class="quote-field-error" data-error-for="phone"></span>
+                </div>
+
+                <div class="quote-field">
+                    <label for="qf-company">Société <span class="opt">(facultatif)</span></label>
+                    <input type="text" id="qf-company" name="company" maxlength="150" autocomplete="organization">
+                    <span class="quote-field-error" data-error-for="company"></span>
+                </div>
+
+                <div class="quote-field">
+                    <label for="qf-eventName">Nom de l'événement <span class="opt">(facultatif)</span></label>
+                    <input type="text" id="qf-eventName" name="eventName" maxlength="150">
+                    <span class="quote-field-error" data-error-for="eventName"></span>
+                </div>
+
+                <div class="quote-field">
+                    <label for="qf-location">Adresse de l'événement <span class="req">*</span></label>
+                    <input type="text" id="qf-location" name="location" maxlength="300" placeholder="Ex : 26 rue de Strasbourg, Nantes" required>
+                    <span class="quote-field-error" data-error-for="location"></span>
+                </div>
+
+                <div class="quote-field">
+                    <label for="qf-description">Description de l'événement <span class="opt">(facultatif)</span></label>
+                    <textarea id="qf-description" name="description" rows="3" maxlength="3000" placeholder="Ex : cocktail de 18h à 20h puis soirée dansante jusqu'à 2h."></textarea>
+                    <span class="quote-field-error" data-error-for="description"></span>
+                </div>
+
+                <!-- Message global (succès / erreur) -->
+                <div class="quote-status" id="quote-status" role="status" aria-live="polite" hidden></div>
+
+                <button type="submit" class="btn btn-rock quote-submit" id="quote-submit">
+                    <span class="quote-submit-label">Envoyer ma demande</span>
+                    <span class="quote-spinner" aria-hidden="true"></span>
+                </button>
+            </form>
+
+            <!-- Vue de confirmation (affichée après un envoi réussi, à la place du formulaire) -->
+            <div class="quote-success" id="quote-success" role="status" aria-live="polite" hidden></div>
+        </div>
+    </div>
+
     <!-- Bootstrap JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
-    <script src="script.js"></script>
+    <script src="script.js?v=20260711-2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/intlTelInput.min.js"></script>
+    <script src="quote-form.js?v=20260711-2"></script>
 	<!--Badge Linkaband généré le 2-09-2025; Copyright Linkaband 2019--><a href='https://linkaband.com/maracuya?utm_source=badge&utm_campaign=39353' target='_blank'><img src='https://linkaband.com/assets/images/validation/reservation-noir.png' alt='Maracuya' style='width: 130px; height: 130px;'/></a>
 </body>
 </html>
