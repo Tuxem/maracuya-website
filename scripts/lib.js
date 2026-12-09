@@ -51,3 +51,94 @@ export function renderGalleryItems(photos) {
     .map(({ thumb, alt, size }, i) => `<button type="button" class="gallery-item${size ? ` gallery-item--${size}` : ''}" data-index="${i}"><img src="${escapeHtml(thumb)}" alt="${escapeHtml(alt)}" loading="lazy"></button>`)
     .join('\n');
 }
+
+/** Formats an amount in euros the French way (narrow no-break space between thousands). */
+export function formatEuro(n) {
+  return `${n.toLocaleString('fr-FR')} €`;
+}
+
+const unitLabel = (opt, qty) => `${qty} ${qty > 1 ? opt.unitPlural : opt.unit}`;
+
+/** Prices a quote selection: recap rows, total and the payload the server expects; incomplete until formule and formation are set. */
+export function computeQuote(data, state) {
+  const formule = data.formules.find((f) => f.id === state.formule);
+  const formation = data.formations.find((f) => f.id === state.formation);
+  if (!formule || !formation) return { complete: false, rows: [], total: 0, totalLabel: '', payload: null };
+
+  const rows = [
+    { label: formule.name, value: formatEuro(formule.price), supp: false },
+    formation.supplement > 0
+      ? { label: formation.name, value: `+${formatEuro(formation.supplement)}`, supp: true }
+      : { label: formation.name, value: 'Inclus', supp: false },
+  ];
+  let total = formule.price + formation.supplement;
+  const options = {};
+  for (const opt of data.options) {
+    const { active, qty } = state.options[opt.id];
+    options[opt.id] = { active, qty };
+    if (!active) continue;
+    const price = opt.type === 'quantity' ? opt.unitPrice * qty : opt.price;
+    const detail = opt.type === 'quantity' ? ` (${unitLabel(opt, qty)})` : '';
+    rows.push({ label: opt.name.replace(/^Ajouter (un |une )?/i, '') + detail, value: `+${formatEuro(price)}`, supp: true });
+    total += price;
+  }
+  return { complete: true, rows, total, totalLabel: formatEuro(total), payload: { formule: formule.id, formation: formation.id, options } };
+}
+
+/** Moves a quantity option by `delta`, kept between its minimum and maximum. */
+export function stepQty(opt, qty, delta) {
+  return Math.min(opt.max, Math.max(opt.min, qty + delta));
+}
+
+const QUOTE_FIELD_RULES = {
+  firstName: { required: true, max: 100, label: 'Le prénom' },
+  lastName: { required: true, max: 100, label: 'Le nom' },
+  email: { required: true, max: 254, label: "L'adresse e-mail", email: true },
+  company: { required: false, max: 150, label: 'La société' },
+  eventName: { required: false, max: 150, label: "Le nom de l'événement" },
+  location: { required: true, max: 300, label: "L'adresse de l'événement" },
+  description: { required: false, max: 3000, label: 'La description' },
+};
+export const QUOTE_FIELDS = Object.keys(QUOTE_FIELD_RULES);
+const EMAIL_RE = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
+
+/** Returns the error message of a quote form field, or null when valid (same rules as the server). */
+export function validateQuoteField(name, value) {
+  const rule = QUOTE_FIELD_RULES[name];
+  if (!rule) return null;
+  const v = String(value).trim();
+  if (rule.required && !v) return `${rule.label} est obligatoire.`;
+  if (v && v.length > rule.max) return `${rule.label} est trop long(ue).`;
+  if (v && rule.email && !EMAIL_RE.test(v)) return "L'adresse e-mail n'est pas valide.";
+  return null;
+}
+
+/**
+ * Spaces a phone number in pairs as it is typed (06 12 34 56 78), keeping a leading + with its dial code.
+ * @param {{ dialCode: string, maxDigits: number }} country selected country code and digit cap
+ */
+export function formatPhoneValue(raw, { dialCode, maxDigits }) {
+  const hasPlus = raw.trim().startsWith('+');
+  const digits = raw.replace(/\D/g, '').slice(0, hasPlus ? 15 : maxDigits);
+  if (!digits) return hasPlus ? '+' : '';
+  const pairs = (s) => (s.match(/.{1,2}/g) || []).join(' ');
+  if (hasPlus) {
+    const headLen = Math.min((dialCode.length || 2) + 1, digits.length);
+    const rest = pairs(digits.slice(headLen));
+    return `+${digits.slice(0, headLen)}${rest ? ` ${rest}` : ''}`;
+  }
+  if (digits.startsWith('0')) return pairs(digits);
+  const rest = pairs(digits.slice(1));
+  return rest ? `${digits[0]} ${rest}` : digits[0];
+}
+
+/** Builds the JSON body of POST /api/quote-request: trimmed fields, empty optional ones as null. */
+export function buildQuoteRequest(fields, phone, configuration) {
+  const v = (name) => String(fields[name] ?? '').trim();
+  const opt = (name) => v(name) || null;
+  return {
+    contact: { firstName: v('firstName'), lastName: v('lastName'), email: v('email'), phone: phone || null, company: opt('company') },
+    event: { location: v('location'), name: opt('eventName'), description: opt('description') },
+    configuration,
+  };
+}

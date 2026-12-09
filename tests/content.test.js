@@ -76,3 +76,11 @@ test('PHOTOS : rôles du groupe dans les descriptions', () => {
   assert.match(alt('12-cedric-emeric-yohan'), /Cédric, Emeric et Yohan/);
   assert.deepEqual(PHOTOS.map((p) => p.size || ''), ['big', '', '', 'tall', '', 'big', '', '', 'tall', 'big', '', 'wide']);
 });
+
+test('QUOTE : formules, formations et option DJ aux tarifs de l’ancien site', () => {
+  const { QUOTE } = content;
+  assert.deepEqual(QUOTE.formules.map((f) => [f.id, f.price]), [['musiciens', 1000], ['son', 1700], ['son-lumieres', 2300]]);
+  assert.deepEqual(QUOTE.formations.map((f) => [f.id, f.supplement]), [['double', 250], ['simple', 0]]);
+  const dj = QUOTE.options.find((o) => o.id === 'dj');
+  assert.deepEqual([dj.type, dj.unitPrice, dj.min, dj.max, dj.defaultQty], ['quantity', 200, 1, 4, 2]);
+});

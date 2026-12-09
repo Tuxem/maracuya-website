@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync } from 'node:fs';
-import { SETLIST } from '../scripts/content.js';
-import { parseTimecode } from '../scripts/lib.js';
+import { SETLIST, QUOTE } from '../scripts/content.js';
+import { parseTimecode, QUOTE_FIELDS } from '../scripts/lib.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const html = read('index.html');
@@ -18,7 +18,7 @@ const ANALYTICS = '<script defer data-domain="maracuya.fr" data-api="/api/event"
 
 test('head: canonical and no legacy dependencies', () => {
   assert.ok(html.includes('<link rel="canonical" href="https://maracuya.fr/">'));
-  for (const bad of ['maracuya-groupe', 'bootstrap', 'quote-form', 'intl-tel-input']) {
+  for (const bad of ['maracuya-groupe', 'bootstrap', 'quote-form.js', 'intlTelInput']) {
     assert.ok(!html.includes(bad), `index.html must not contain ${bad}`);
   }
 });
@@ -41,9 +41,10 @@ test('menu: exactly the five expected links', () => {
   assert.deepEqual(menu, ['#live', '#photos', '#avis', '#tarif', '#contact']);
 });
 
-test('JSON-LD: a single minPrice 1000 offer, under makesOffer', () => {
+test('JSON-LD: the three quote formulas as offers, under makesOffer', () => {
   const band = jsonLd()[0];
-  assert.equal(band.makesOffer.priceSpecification.minPrice, 1000);
+  assert.deepEqual(band.makesOffer.map((o) => [o.name, Number(o.price), o.priceCurrency]),
+    QUOTE.formules.map((f) => [f.name, f.price, 'EUR']));
   assert.equal(band.offers, undefined, 'offers is not a MusicGroup property');
 });
 
@@ -151,10 +152,26 @@ test('media files exist and the hero video stays light', () => {
   assert.ok(existsSync(new URL('../assets/img/og-image.jpg', import.meta.url)));
 });
 
-test('tarif: price always followed by musiciens seuls', () => {
+test('tarif: quote configurator in three steps, total and quote button', () => {
   const tarif = section('tarif');
-  assert.ok(tarif.includes('À partir de 1 000 €'));
-  assert.ok(tarif.includes('musiciens seuls'));
+  for (const id of ['configurator', 'config-formules', 'config-formations', 'config-options', 'config-recap', 'config-total', 'config-cta']) {
+    assert.match(tarif, new RegExp(`id="${id}"`), `missing #${id}`);
+  }
+  assert.ok(tarif.includes('+ frais de déplacement selon le lieu de votre événement'));
+  assert.match(tarif, /<button type="button" id="config-cta"[^>]*aria-disabled="true"/);
+});
+
+test('quote dialog: every field the server expects, required ones marked, phone library not preloaded', () => {
+  const dialog = html.match(/<dialog[^>]*id="quote-modal"[\s\S]*?<\/dialog>/)[0];
+  for (const name of [...QUOTE_FIELDS, 'phone']) {
+    assert.match(dialog, new RegExp(`name="${name}"`), `missing field ${name}`);
+    assert.match(dialog, new RegExp(`data-error-for="${name}"`), `missing error slot for ${name}`);
+  }
+  for (const name of ['firstName', 'lastName', 'email', 'location']) {
+    assert.match(dialog, new RegExp(`name="${name}"[^>]*required`), `${name} must be required`);
+  }
+  assert.match(dialog, /<form id="quote-form"[^>]*novalidate/);
+  assert.ok(!/intl-tel-input|intlTelInput/.test(html), 'loaded on first opening only');
 });
 
 test('references: the six names, Mercedes without a count', () => {
@@ -167,7 +184,7 @@ test('references: the six names, Mercedes without a count', () => {
 
 test('contact: mailto buttons and copy button', () => {
   const links = [...html.matchAll(/<a [^>]*data-mailto[^>]*>/g)].map((m) => m[0]);
-  assert.ok(links.length >= 2);
+  assert.ok(links.length >= 1);
   for (const link of links) assert.match(link, /href="mailto:maracuya\.groupe@gmail\.com"/, link);
   assert.ok(html.includes('data-copy-email'));
   assert.match(html, /data-copy-email>Copier l'adresse<\/button>\s*<span class="visually-hidden" role="status" data-copy-status><\/span>/);

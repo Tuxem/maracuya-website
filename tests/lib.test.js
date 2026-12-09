@@ -9,6 +9,12 @@ import {
   stepIndex,
   renderSetlist,
   renderGalleryItems,
+  formatEuro,
+  computeQuote,
+  stepQty,
+  validateQuoteField,
+  formatPhoneValue,
+  buildQuoteRequest,
 } from '../scripts/lib.js';
 
 test('parseTimecode', () => {
@@ -73,4 +79,79 @@ test('renderGalleryItems applique la taille de case de chaque photo', () => {
   assert.ok(rows[0].includes('class="gallery-item"'));
   assert.ok(rows[1].includes('class="gallery-item gallery-item--wide"'));
   assert.ok(rows[2].includes('class="gallery-item gallery-item--big"'));
+});
+
+const QUOTE_DATA = {
+  formules: [{ id: 'musiciens', name: 'Musiciens uniquement', price: 1000 }, { id: 'son-lumieres', name: 'Musiciens + Son + Lumières', price: 2300 }],
+  formations: [{ id: 'double', name: 'Double voix', supplement: 250 }, { id: 'simple', name: 'Simple voix', supplement: 0 }],
+  options: [{ id: 'dj', type: 'quantity', name: 'Ajouter un DJ', unitPrice: 200, unit: 'heure', unitPlural: 'heures', min: 1, max: 4, defaultQty: 2 }],
+};
+
+test('formatEuro : séparateur de milliers français', () => {
+  assert.equal(formatEuro(1000), '1 000 €');
+  assert.equal(formatEuro(250), '250 €');
+});
+
+test('computeQuote : incomplet tant que formule et formation ne sont pas choisies', () => {
+  const q = computeQuote(QUOTE_DATA, { formule: 'musiciens', formation: null, options: { dj: { active: false, qty: 2 } } });
+  assert.equal(q.complete, false);
+  assert.equal(q.payload, null);
+});
+
+test('computeQuote : formule seule, formation simple incluse', () => {
+  const q = computeQuote(QUOTE_DATA, { formule: 'musiciens', formation: 'simple', options: { dj: { active: false, qty: 2 } } });
+  assert.equal(q.total, 1000);
+  assert.deepEqual(q.rows, [
+    { label: 'Musiciens uniquement', value: '1 000 €', supp: false },
+    { label: 'Simple voix', value: 'Inclus', supp: false },
+  ]);
+  assert.deepEqual(q.payload, { formule: 'musiciens', formation: 'simple', options: { dj: { active: false, qty: 2 } } });
+});
+
+test('computeQuote : son et lumières, double voix et 3 h de DJ', () => {
+  const q = computeQuote(QUOTE_DATA, { formule: 'son-lumieres', formation: 'double', options: { dj: { active: true, qty: 3 } } });
+  assert.equal(q.total, 2300 + 250 + 600);
+  assert.equal(q.totalLabel, '3 150 €');
+  assert.deepEqual(q.rows.slice(1), [
+    { label: 'Double voix', value: '+250 €', supp: true },
+    { label: 'DJ (3 heures)', value: '+600 €', supp: true },
+  ]);
+  assert.deepEqual(q.payload.options, { dj: { active: true, qty: 3 } });
+});
+
+test('stepQty reste entre le minimum et le maximum de l’option', () => {
+  const dj = QUOTE_DATA.options[0];
+  assert.equal(stepQty(dj, 2, 1), 3);
+  assert.equal(stepQty(dj, 4, 1), 4);
+  assert.equal(stepQty(dj, 1, -1), 1);
+});
+
+test('validateQuoteField : obligatoires, longueur, e-mail', () => {
+  assert.equal(validateQuoteField('firstName', '  '), 'Le prénom est obligatoire.');
+  assert.equal(validateQuoteField('company', ''), null);
+  assert.equal(validateQuoteField('eventName', 'x'.repeat(151)), "Le nom de l'événement est trop long(ue).");
+  assert.equal(validateQuoteField('email', 'jean@exemple'), "L'adresse e-mail n'est pas valide.");
+  assert.equal(validateQuoteField('email', 'jean.dupont@exemple.fr'), null);
+  assert.equal(validateQuoteField('location', 'Nantes'), null);
+});
+
+test('formatPhoneValue : espacement à la française, comme l’ancien formulaire', () => {
+  assert.equal(formatPhoneValue('0612345678', { dialCode: '33', maxDigits: 11 }), '06 12 34 56 78');
+  assert.equal(formatPhoneValue('612345678', { dialCode: '33', maxDigits: 11 }), '6 12 34 56 78');
+  assert.equal(formatPhoneValue('+33612345678', { dialCode: '33', maxDigits: 11 }), '+336 12 34 56 78');
+  assert.equal(formatPhoneValue('06 12 34 56 78 99 99', { dialCode: '33', maxDigits: 11 }), '06 12 34 56 78 9');
+  assert.equal(formatPhoneValue('', { dialCode: '33', maxDigits: 11 }), '');
+});
+
+test('buildQuoteRequest : même corps JSON que l’ancien site, champs facultatifs à null', () => {
+  const body = buildQuoteRequest(
+    { firstName: ' Jean ', lastName: 'Dupont', email: 'jean@exemple.fr', company: '', eventName: '', location: ' Nantes ', description: '' },
+    null,
+    { formule: 'musiciens', formation: 'simple', options: { dj: { active: false, qty: 2 } } },
+  );
+  assert.deepEqual(body, {
+    contact: { firstName: 'Jean', lastName: 'Dupont', email: 'jean@exemple.fr', phone: null, company: null },
+    event: { location: 'Nantes', name: null, description: null },
+    configuration: { formule: 'musiciens', formation: 'simple', options: { dj: { active: false, qty: 2 } } },
+  });
 });

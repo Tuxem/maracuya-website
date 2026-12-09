@@ -61,3 +61,60 @@ export const PHOTOS = [
   { src: 'assets/photos/11-groupe-lumieres-bleues.webp', thumb: 'assets/photos/thumbs/11-groupe-lumieres-bleues.webp', alt: "Le groupe au complet sous des projecteurs bleus" },
   { src: 'assets/photos/12-cedric-emeric-yohan-coulisses.webp', thumb: 'assets/photos/thumbs/12-cedric-emeric-yohan-coulisses.webp', alt: "Cédric, Emeric et Yohan en lunettes de soleil, en coulisses", size: 'wide' },
 ];
+
+// Quote configurator, with the prices of the previous site; the server recomputes the price from the ids.
+export const QUOTE = {
+  formules: [
+    {
+      id: 'musiciens',
+      name: 'Musiciens uniquement',
+      price: 1000,
+      desc: 'Le groupe joue, vous gérez le son. Idéal si vous avez déjà un ingénieur du son et le matériel sur place.',
+      features: ['Ambiance de folie', "Jusqu'à 2h30 de prestation"],
+    },
+    {
+      id: 'son',
+      name: 'Musiciens + Son',
+      price: 1700,
+      desc: 'La formule clef en main pour une qualité sonore professionnelle.',
+      features: ['Ingénieur du son', 'Matériel son pro', "Jusqu'à 2h30 de prestation"],
+    },
+    {
+      id: 'son-lumieres',
+      name: 'Musiciens + Son + Lumières',
+      price: 2300,
+      desc: "L'expérience concert, pour un show digne d'un festival.",
+      features: ['Ingénieur du son', 'Ingénieur lumière', 'Matériel son & lumière pro', "Jusqu'à 2h30 de prestation"],
+    },
+  ],
+  formations: [
+    {
+      id: 'double',
+      name: 'Double voix',
+      supplement: 250,
+      badge: 'Le spectacle le plus complet',
+      desc: "Deux chanteurs pour encore plus d'énergie sur scène : harmonies vocales, duos emblématiques et un répertoire encore plus riche (5 musiciens).",
+    },
+    {
+      id: 'simple',
+      name: 'Simple voix',
+      supplement: 0,
+      desc: 'Formation standard : 4 musiciens, chant/guitare, guitare, basse, batterie.',
+    },
+  ],
+  options: [
+    {
+      id: 'dj',
+      type: 'quantity',
+      name: 'Ajouter un DJ',
+      hint: 'Prolongez la soirée après le concert',
+      unitPrice: 200,
+      unit: 'heure',
+      unitPlural: 'heures',
+      min: 1,
+      max: 4,
+      defaultQty: 2,
+      detailLabel: 'Durée souhaitée',
+    },
+  ],
+};
